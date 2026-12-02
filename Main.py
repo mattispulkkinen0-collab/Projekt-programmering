@@ -1,12 +1,22 @@
-time_slots = ["09:00", "09:30", "10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00"]
+time_slots = ["08:00","08:15","08:45","09:00","09:15", "09:30","09:45", "10:00","10:15","10:30","10:45","11:00","11:15","11:30","11:45","12:00","12:15","12:30",
+              "12:45","13:00","13:15","13:30","13:45","14:00","14,15","14:30","14:45","15:00","15:15","15:30","15:45","16:00","16:15",
+              "16:30","16:45","17:00","17:15","17:30","17:45","18:00"]
 
 def dis_sta(dicipline):
-    if dicipline in ["400m", "200m", "100m"]:
+    if dicipline in ["100m"]:
         station = "track 1"
-    elif dicipline in ["800m", "1600m"]:
+    elif dicipline in ["200m"]:
         station = "track 2"
-    elif dicipline in ["LJ", "TJ"]:
+    elif dicipline in ["400m"]:
+        station = "track 3"
+    elif dicipline in ["800m"]:
+        station = "track 4"
+    elif dicipline in ["1600m"]:
+        station = "track 5"
+    elif dicipline in ["TJ"]:
         station = "pit 1"
+    elif dicipline in ["LJ"]:
+        station = "pit 2"
     elif dicipline == "PV":
         station = "polebar"
     elif dicipline == "HJ":
@@ -15,11 +25,12 @@ def dis_sta(dicipline):
     
 
 
-def namn_gren():  #läser in alla namn och vilka grenar de deltar i
+def namn_gren(filename):  #läser in alla namn och vilka grenar de deltar i
     
     result=[] #skapar lista med alla namn
-    infile = open("athletes.csv","r")
+    infile = open(filename,"r")
     lines = infile.readlines()
+    total_antal = 0
  
 
     grenar = lines[0].strip().split(",") #fastställer ordningen på grenarna
@@ -37,7 +48,10 @@ def namn_gren():  #läser in alla namn och vilka grenar de deltar i
                 rad.append(entered_dicipline)
       
         result.append(rad)
-    return result
+        
+        antal = len(rad)-1#räknar antalet entries
+        total_antal = total_antal+antal
+    return result, total_antal
     
 
 
@@ -46,6 +60,7 @@ def namn_gren():  #läser in alla namn och vilka grenar de deltar i
 def draw_schedule(read_input):
 
     booked= ""
+    antal_rader=0
     
     for athlete in read_input:
         name = athlete[0]
@@ -62,16 +77,31 @@ def draw_schedule(read_input):
 
                 
                 if station_list not in booked and athlete_list not in booked:
-                    print(name,station,timeslot)
+                    print(name,"plats:",station,"gren:",dicipline,"tid:",timeslot)
                     booked = booked+station_list+athlete_list
+
+                    antal_rader=antal_rader+1
                     
                     break
+    return antal_rader
+
+def checker_antal(total_antal,antal_rader):
+    #kollar så att antalet rader i scheduce är samma som antal entries
+    if total_antal!=antal_rader:
+        print("OBS antal entries och listans längd stämmer inte, någon entry finns inte med","entries:",total_antal,"rader i listan:",antal_rader)
+    else:
+        print("alla entries är bokade")
+
 
 def main():
 
-    read_input = namn_gren()
+    filename = "athletes.csv" #vad heter filen
+
+    read_input, total_antal = namn_gren(filename) #assignar read_input till draw_schduel
     
-    draw_schedule(read_input)
+    antal_rader = draw_schedule(read_input)
+
+    checker_antal(total_antal,antal_rader)
     
 main()
 
